@@ -43,7 +43,8 @@ export function createBuildable<
   const createInstance = (data: InferSchema<TSchema>): BuildableInstance<InferSchema<TSchema>, TMethods> => {
     const resolveValue = (val: unknown, ig: IInteractionGraph): any => {
       if (isBuildableItem(val)) return val[__BATONO_INTERNAL_BUILD_SYMBOL](ig);
-      if (val && typeof val === 'object' && !Array.isArray(val)) {
+      if (Array.isArray(val)) return val.map(item => resolveValue(item, ig));
+      if (val && typeof val === 'object') {
         return Object.fromEntries(
           Object.entries(val).map(([k, v]) => [k, resolveValue(v, ig)])
         );

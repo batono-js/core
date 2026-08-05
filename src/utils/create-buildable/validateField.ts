@@ -16,10 +16,10 @@ export const typeOfForErrorMessage = (value: unknown) => {
 export function validateField(type: string, key: string, value: unknown, descriptor: FieldDescriptor) {
   if (value == null && (descriptor.nullable || descriptor.optional)) return
   if (descriptor.baseType === 'any') return
+  if (descriptor.many) return checkArray(type, key, value, descriptor)
   if (descriptor.baseType === 'enum') return checkEnum(type, key, value, descriptor)
   if (descriptor.baseType === 'record' || descriptor.baseType === 'object') return checkObject(type, key, value, descriptor)
   if (descriptor.baseType === 'scope') return checkScope(type, key, value)
-  if (descriptor.many) return checkArray(type, key, value, descriptor)
   if (descriptor.baseType === 'union') return checkUnion(type, key, value, descriptor)
   if (descriptor.baseType === 'buildable') return checkBuildable(type, key, value)
 
