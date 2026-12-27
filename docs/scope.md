@@ -38,7 +38,7 @@ The serialized output:
 }
 ```
 
-When the client triggers an action with `replace: tableScope`, the server returns a new graph. The client replaces all nodes with `$node: "table"` in the DOM.
+When the client triggers an action with `replace: tableScope`, the server returns a new graph. The client replaces the node on the current screen that carries `$node: "table"` with the returned layout. The response does not have to repeat the token.
 
 ---
 
@@ -111,13 +111,13 @@ Serialized output:
 }
 ```
 
-An action with `replace: tableScope` replaces all nodes with `"s_3f9a1c0e"` in their `$node` array.
+An action with `replace: tableScope` targets the node with `"s_3f9a1c0e"` in its `$node` array.
 
 ---
 
 ## Same Scope on Multiple Nodes
 
-The same `Scope` instance can mark multiple nodes — all are replaced together:
+The same `Scope` instance can mark multiple nodes. A replace action has one response, so only one place is replaced: the first matching node in reading order (an outer node before its inner ones).
 
 ```ts
 const scope = bt.createScope()
@@ -130,7 +130,7 @@ bt.graph(
 )
 ```
 
-Both `header` and `table` will have the same `$node` token. A replace action targeting this scope will replace both.
+Both `header` and `table` will have the same `$node` token, and a replace action targeting this scope replaces `header` only. To update both, put the scope on a common container.
 
 ---
 

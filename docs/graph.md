@@ -95,7 +95,7 @@ The client uses `$node` to locate nodes for partial re-rendering. See [scope.md]
 | `$node` | Scope name, or random per `Scope` object | `orders`, `s_3f9a1c0e` |
 | flow keys | Internal counter per graph | `flow_1` |
 
-Flow keys and unnamed scope tokens are unique within a graph. Scopes with the same name share one token and are replaced together. `$graph` separates graphs from different responses.
+Flow keys and unnamed scope tokens are unique within a graph. Scopes with the same name share one token; see [scope.md](scope.md) for which node a replace action targets. `$graph` separates graphs from different responses.
 
 ---
 
