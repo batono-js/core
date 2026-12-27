@@ -21,6 +21,6 @@ export const bt = {
   sequential: (...items: IBuildable[]) => new SequentialAction(...items),
   parallel: (...items: IBuildable[]) => new ParallelAction(...items),
   scope: (buildable: IBuildable, scope: Scope) => new ScopedBuildable(buildable, scope),
-  createScope: () => createScope()
+  createScope: (name?: string) => createScope(name)
 }
 export type Bt = typeof bt

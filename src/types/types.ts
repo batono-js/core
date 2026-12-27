@@ -23,6 +23,7 @@ export interface IInteractionGraph {
 
   toJSON(): InteractionGraphPayload
 
+  /** @deprecated Not used by the library anymore, scope tokens no longer come from the graph. */
   nextToken(prefix: string): string
 }
 

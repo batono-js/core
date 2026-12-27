@@ -15,7 +15,7 @@ Builds the graph from a root `IBuildable`. During the build:
 
 - Every child node receives a `$g_<id>` discriminator key for runtime identification
 - All referenced `DefinedFlow` instances are gathered automatically into `$flows`
-- Scope tokens are generated lazily via the graph's internal counter
+- Scope tokens are the scope name, or a random token per `Scope` object (see [scope.md](scope.md))
 
 ---
 
@@ -79,7 +79,7 @@ Nodes marked with `.scope()` carry a `$node` array:
 {
   "$g_745jwh": 1,
   "$type": "table",
-  "$node": ["s_1"]
+  "$node": ["s_3f9a1c0e"]
 }
 ```
 
@@ -92,9 +92,10 @@ The client uses `$node` to locate nodes for partial re-rendering. See [scope.md]
 | Token          | Source                      | Format      |
 |----------------|-----------------------------|-------------|
 | `$graph`       | `crypto.randomUUID()`       | `g_a3f9x1`  |
-| `$node` / flow keys | Internal counter per graph | `s_1`, `flow_1` |
+| `$node` | Scope name, or random per `Scope` object | `orders`, `s_3f9a1c0e` |
+| flow keys | Internal counter per graph | `flow_1` |
 
-Tokens are unique within a graph. `$graph` separates graphs from different responses.
+Flow keys and unnamed scope tokens are unique within a graph. Scopes with the same name share one token and are replaced together. `$graph` separates graphs from different responses.
 
 ---
 

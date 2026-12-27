@@ -16,10 +16,12 @@ Scopes enable **partial re-rendering** — the client can replace a specific sub
 
 ## Basic Usage
 
+Name every scope that a later response has to address. An unnamed scope created anew for each request (for example inside a route handler) gets a different token every time, so the tokens of two responses do not match.
+
 ```ts
 import {bt} from '@batono/core'
 
-const tableScope = bt.createScope()
+const tableScope = bt.createScope('table')
 
 const graph = bt.graph(
   bt.scope(table, tableScope)
@@ -32,21 +34,26 @@ The serialized output:
 {
   "$g_745jwh": 1,
   "$type": "table",
-  "$node": ["s_1"]
+  "$node": ["table"]
 }
 ```
 
-When the client triggers an action with `replace: tableScope`, the server returns a new graph. The client replaces all nodes with `$node: "s_1"` in the DOM.
+When the client triggers an action with `replace: tableScope`, the server returns a new graph. The client replaces all nodes with `$node: "table"` in the DOM.
 
 ---
 
-## `createScope()`
+## `createScope(name?)`
 
 ```ts
-const scope = bt.createScope()
+const orders = bt.createScope('orders')   // token is always "orders"
+const scope = bt.createScope()            // random, e.g. "s_3f9a1c0e"
 ```
 
-Creates a new `Scope` instance. The token is generated lazily — on the first build call, `ig.nextToken('s')` is called and the result is cached. The same `Scope` instance used on multiple nodes will always produce the same token.
+Give a scope a **name** when a later response has to address the same region, for example a partial update that is built as its own graph. A named scope has the same token in every graph. Two scopes with the same name address the same region.
+
+A name starts with a letter and may contain letters, digits, `_`, `.` and `-`. The prefix `s_` is reserved for unnamed scopes. An invalid name throws a `TypeError`.
+
+An unnamed scope gets a random token on its first build and keeps it as long as the object lives. The token changes when the server restarts and differs between server processes, so use a name when that matters.
 
 ---
 
@@ -100,11 +107,11 @@ Serialized output:
 {
   "$g_745jwh": 1,
   "$type": "table",
-  "$node": ["s_1", "s_2"]
+  "$node": ["s_3f9a1c0e", "s_b72d04e1"]
 }
 ```
 
-An action with `replace: tableScope` replaces all nodes with `"s_1"` in their `$node` array.
+An action with `replace: tableScope` replaces all nodes with `"s_3f9a1c0e"` in their `$node` array.
 
 ---
 
@@ -129,7 +136,7 @@ Both `header` and `table` will have the same `$node` token. A replace action tar
 
 ## Token Generation
 
-Tokens are generated per `InteractionGraph` using an internal counter — `s_1`, `s_2`, `s_3`. They are unique within a graph. The `$graph` token separates graphs from different responses.
+Unnamed tokens are random (`s_3f9a1c0e`) and belong to the `Scope` object, not to a graph. Named scopes use their name. The `$graph` token separates graphs from different responses.
 
 ---
 
@@ -158,7 +165,7 @@ Serialized:
   "label": "Reload",
   "replace": {
     "$type": "scope",
-    "token": "s_1"
+    "token": "s_3f9a1c0e"
   }
 }
 ```

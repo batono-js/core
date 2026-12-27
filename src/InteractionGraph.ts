@@ -33,6 +33,7 @@ export class InteractionGraph implements IInteractionGraph {
     return this.#$schema
   }
 
+  /** @deprecated Not used by the library anymore, scope tokens no longer come from the graph. */
   nextToken(prefix: string): string {
     return `${prefix}${++this.#tokenCounter}`
   }

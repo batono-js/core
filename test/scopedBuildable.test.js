@@ -77,6 +77,39 @@ describe('ScopedBuildable', () => {
 
 })
 
+describe('Scope tokens', () => {
+
+  const Item = createBuildable('item', {label: s.string()})
+  const List = createBuildable('list', {items: s.buildable().many()})
+
+  test('a named scope has the same token in every graph', () => {
+    const orders = bt.createScope('orders')
+    const other = bt.createScope()
+    const page = bt.graph(List({items: [bt.scope(Item({label: 'a'}), other), bt.scope(Item({label: 'b'}), orders)]})).toJSON()
+    const partial = bt.graph(bt.scope(Item({label: 'c'}), orders)).toJSON()
+
+    assert.deepEqual(page.$layout.items[1].$node, ['orders'])
+    assert.deepEqual(partial.$layout.$node, ['orders'])
+  })
+
+  test('an unnamed scope keeps its token in every graph and never collides', () => {
+    const table = bt.createScope()
+    const other = bt.createScope()
+    const page = bt.graph(List({items: [bt.scope(Item({label: 'a'}), other), bt.scope(Item({label: 'b'}), table)]})).toJSON()
+    const partial = bt.graph(bt.scope(Item({label: 'c'}), table)).toJSON()
+
+    assert.deepEqual(partial.$layout.$node, page.$layout.items[1].$node)
+    assert.notDeepEqual(page.$layout.items[0].$node, page.$layout.items[1].$node)
+  })
+
+  test('rejects invalid and reserved names', () => {
+    for (const name of ['', '1a', 'a b', 's_1', 's_abc', 5, null]) {
+      assert.throws(() => bt.createScope(name), TypeError)
+    }
+  })
+
+})
+
 describe('createBuildable — s.scope', () => {
 
   const Item = createBuildable('item', {
